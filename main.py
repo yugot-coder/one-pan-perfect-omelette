@@ -61,6 +61,10 @@ def validate_entry(text: str) -> None:
         raise SystemExit("gate failed: length out of range")
     if text != text.strip():
         raise SystemExit("gate failed: edge whitespace present")
+    # No invisible characters: zero-width space or BOM would hide
+    # inside the recipe while looking like plain text.
+    if any(ord(ch) in (0x200B, 0xFEFF) for ch in text):
+        raise SystemExit("gate failed: invisible character present")
     # Brief completeness: exact amounts, ordered steps with times and
     # heat, two variations, three tips.
     for required in ("NEED:", "1.", "2.", "3.", "4.", "5.",
